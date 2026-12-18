@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stage Spotlight</title>
+  <meta name="description" content="Local person detection and tracking preview for a stage camera.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body class="obsidian-body">
+
+  <header class="studio-header">
+    <div class="brand-pod">
+      <div class="brand-monogram">SS</div>
+      <div class="brand-copy">
+        <h1 class="brand-title">Stage Spotlight</h1>
+        <p class="brand-spec">PERSON DETECTION &amp; TRACKING &bull; LOCAL PREVIEW</p>
+      </div>
+    </div>
+
+    <div class="header-pills">
+      <div class="pill-chip">
+        <span class="pill-dot" id="dot-track-status"></span>
+        <span class="pill-key">TARGET</span>
+        <span class="pill-val font-mono" id="val-track-status">CAMERA OFF</span>
+      </div>
+      <div class="pill-chip">
+        <span class="pill-dot" id="dot-camera-status"></span>
+        <span class="pill-key">CAMERA</span>
+        <span class="pill-val font-mono" id="val-camera-status">OFF</span>
+      </div>
+      <div class="pill-chip">
+        <span class="pill-key">FPS</span>
+        <span class="pill-val font-mono" id="val-header-fps">0.0</span>
+      </div>
+      <div class="pill-chip clock-pill font-mono" id="hud-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="sensor-warning-banner font-mono" id="sensor-warning-banner" hidden>
+    <span class="sensor-warning-dot"></span>
+    <span id="sensor-warning-text">Checking the camera.</span>
+  </div>
+
+  <main class="cockpit-grid">
+    <section class="cockpit-primary">
+      <div class="bento-pod scanner-pod">
+        <div class="pod-header">
+          <div class="pod-title-group">
+            <span class="pod-badge">Live camera &amp; target marker</span>
+            <h2 class="pod-heading">Stage preview</h2>
+          </div>
+          <div class="header-action-group">
+            <button class="pill-btn maximize-btn font-mono" id="btn-maximize-stream" type="button">MAXIMIZE</button>
+          </div>
+        </div>
+
+        <div class="video-frame-container">
+          <img src="/video_feed" alt="Live camera preview with the tracked person" class="feed-img" id="img-subject-stream">
+          <button class="theater-exit-btn font-mono" id="btn-exit-theater" type="button">EXIT</button>
+          <div class="hud-topbar">
+            <span class="hud-live-dot" id="hud-live-dot"></span>
+            <span class="hud-subtext font-mono">
+              <em class="hud-em" id="hud-state">CAMERA OFF</em>
+              &nbsp;|&nbsp; ID <em class="hud-em" id="hud-track-id">—</em>
+              &nbsp;|&nbsp; <em class="hud-em" id="hud-confidence">—</em>
+            </span>
+          </div>
+        </div>
+
+        <div class="feature-metrics-grid">
+          <div class="metric-tile">
+            <span class="metric-label font-mono">CONFIDENCE</span>
+            <span class="metric-val font-mono" id="val-confidence">—</span>
+            <span class="metric-sub font-mono">Selected person</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label font-mono">CENTRE X</span>
+            <span class="metric-val font-mono" id="val-center-x">—</span>
+            <span class="metric-sub font-mono">Frame pixels</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label font-mono">CENTRE Y</span>
+            <span class="metric-val font-mono" id="val-center-y">—</span>
+            <span class="metric-sub font-mono">Frame pixels</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label font-mono">BOX W × H</span>
+            <span class="metric-val font-mono" id="val-box-size">—</span>
+            <span class="metric-sub font-mono">Frame pixels</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label font-mono">INFERENCE</span>
+            <span class="metric-val font-mono" id="val-inference">—</span>
+            <span class="metric-sub font-mono" id="val-detector">Detector</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label font-mono">PROCESS FPS</span>
+            <span class="metric-val font-mono" id="val-fps">0.0</span>
+            <span class="metric-sub font-mono">End to end</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cockpit-secondary">
+      <div class="bento-pod" id="target-pod">
+        <div class="pod-header">
+          <div class="pod-title-group">
+            <span class="pod-badge">Single target</span>
+            <h2 class="pod-heading">Tracking</h2>
+          </div>
+          <span class="pill-tag font-mono" id="val-person-count">0 PEOPLE</span>
+        </div>
+        <p class="status-display" id="val-status-display">Camera off</p>
+        <p class="status-note" id="val-status-note">The reticle is a preview marker. This build does not move a light.</p>
+        <p class="rule-note font-mono" id="val-selection-rule"></p>
+      </div>
+
+      <div class="bento-pod">
+        <div class="pod-header">
+          <div class="pod-title-group">
+            <span class="pod-badge">Pipeline</span>
+            <h2 class="pod-heading">Controls</h2>
+          </div>
+        </div>
+        <div class="control-grid">
+          <button class="pill-btn font-mono" id="btn-camera" type="button">START CAMERA</button>
+          <button class="pill-btn font-mono" id="btn-detection" type="button">STOP DETECTION</button>
+          <button class="pill-btn font-mono" id="btn-tracking" type="button">STOP TRACKING</button>
+          <button class="pill-btn font-mono" id="btn-reset" type="button">RESET TARGET</button>
+        </div>
+      </div>
+
+      <div class="bento-pod">
+        <div class="pod-header">
+          <div class="pod-title-group">
+            <span class="pod-badge">Negotiated capture</span>
+            <h2 class="pod-heading">Camera</h2>
+          </div>
+        </div>
+        <div class="camera-facts font-mono">
+          <div><span>Source</span><strong id="val-camera-source">0</strong></div>
+          <div><span>Backend</span><strong id="val-camera-backend">—</strong></div>
+          <div><span>Requested</span><strong id="val-requested-size">1280×720</strong></div>
+          <div><span>Actual</span><strong id="val-actual-size">—</strong></div>
+          <div><span>Format</span><strong id="val-pixel-format">—</strong></div>
+          <div><span>Driver FPS</span><strong id="val-driver-fps">—</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

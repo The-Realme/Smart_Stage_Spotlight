@@ -1,0 +1,17 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.env
+*.onnx
+*.pt
+*.task
+*.weights
+data/
+*.csv
+*.log
+.DS_Store
+Thumbs.db
